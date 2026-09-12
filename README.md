@@ -12,14 +12,15 @@ with Data** (Central European University). The assignment starter notebook and d
 are the instructor's and are publicly available in the course repository:
 https://github.com/earino/ECBS5294
 
-I am publishing my solution as a portfolio piece. The section below is explicit about what
+I am publishing my solution as a portfolio piece. The sections below lay out explicitly what
 was provided as scaffolding versus what I built on top of it.
 
-## What I contributed beyond the provided scaffolding
+## Contribution beyond the provided scaffolding
 
 - **Caught a data-quality issue the assignment did not ask for.** I wrote an additional
-  validation that surfaced 247 Chicago records with impossible date relationships (license
-  or expiration dates years in the future, beyond a plausible horizon).
+  validation that surfaced 247 Chicago records with missing or logically inconsistent
+  license dates (a null start or expiration date, a start date after the expiration date,
+  or a date beyond a plausible horizon, including one `9999-01-01` sentinel).
 - **Imputed rather than dropped, with traceability.** Instead of deleting the bad rows, I
   imputed `license_start_date` from `date_issued` and set `expiration_date` to start + 2
   years, justified by Chicago Municipal Code Section 4-4-021 (two-year license term). I
@@ -27,9 +28,17 @@ was provided as scaffolding versus what I built on top of it.
   so every change is traceable, and ran a follow-up pass for the rows where the imputed
   start date still post-dated expiration.
 - **Geospatial analysis with the DuckDB spatial extension.** Used `ST_Point` and
-  `ST_Distance` to compute each record's distance from the respective city center, going
-  beyond the assignment's requirements.
-- **Authored KPIs 2 through 6**, the data dictionary, and the stakeholder note.
+  `ST_Distance_Spheroid` to compute each record's distance from the respective city center
+  and compare the share of licenses/permits within 5 km and 10 km, going beyond the
+  assignment's requirements.
+- **Post-submission correction to the geospatial KPI.** Validated `ST_Distance_Spheroid`
+  against a known landmark distance (Chicago City Hall to O'Hare, about 25 km) and found the
+  points were being passed in (longitude, latitude) order where DuckDB's spheroid functions
+  expect (latitude, longitude). Corrected the axis order and republished the figures
+  (Chicago: 32% of licenses within 5 km of City Hall, 61% within 10 km; NYC: 17% and 44%).
+  The direction of the finding was unchanged. A sanity-check assertion now guards the axis
+  order.
+- **Authored KPIs 2 through 7**, the data dictionary, and the stakeholder note.
 
 ## Provided as course scaffolding (not my work)
 
